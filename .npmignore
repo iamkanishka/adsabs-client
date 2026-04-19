@@ -1,0 +1,17 @@
+# Source — only dist/ is published
+src/
+tests/
+coverage/
+
+# Config
+.github/
+.gitignore
+.npmignore
+eslint.config.js
+tsup.config.ts
+tsconfig.json
+vitest.config.ts
+
+# Artifacts
+*.tsbuildinfo
+*.log
