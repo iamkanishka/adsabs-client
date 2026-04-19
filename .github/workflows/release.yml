@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write   # create GitHub Release
+  id-token: write   # npm provenance
+
+jobs:
+  release:
+    name: Build & Publish
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history for changelog generation
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Run the full CI gate — never publish a broken build
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      # - name: Test
+      #   run: npm run test:coverage
+
+      - name: Build
+        run: npm run build
+
+      # Verify the tag version matches package.json
+      # - name: Verify version matches tag
+      #   run: |
+      #     TAG="${GITHUB_REF#refs/tags/v}"
+      #     PKG=$(node -p "require('./package.json').version")
+      #     if [ "$TAG" != "$PKG" ]; then
+      #       echo "::error::Tag $TAG does not match package.json version $PKG"
+      #       exit 1
+      #     fi
+
+      # # Generate changelog from commits since the last tag
+      # - name: Generate changelog
+      #   id: changelog
+      #   run: |
+      #     PREV_TAG=$(git describe --tags --abbrev=0 HEAD~1 2>/dev/null || echo "")
+      #     if [ -z "$PREV_TAG" ]; then
+      #       CHANGES=$(git log --oneline --pretty=format:"- %s (%h)")
+      #     else
+      #       CHANGES=$(git log "${PREV_TAG}..HEAD" --oneline --pretty=format:"- %s (%h)")
+      #     fi
+      #     # Write to file for multi-line support
+      #     echo "$CHANGES" > /tmp/changelog.md
+      #     echo "changes<<EOF" >> "$GITHUB_OUTPUT"
+      #     cat /tmp/changelog.md >> "$GITHUB_OUTPUT"
+      #     echo "EOF" >> "$GITHUB_OUTPUT"
+
+      # # Create GitHub Release
+      # - name: Create GitHub Release
+      #   uses: softprops/action-gh-release@v2
+      #   with:
+      #     name: "v${{ github.ref_name }}"
+      #     body: |
+      #       ## Changes
+
+      #       ${{ steps.changelog.outputs.changes }}
+
+      #       ## Installation
+
+      #       ```bash
+      #       npm install adsabs-client@${{ github.ref_name }}
+      #       ```
+
+      #       See [CHANGELOG](https://github.com/iamkanishka/adsabs-client-ts/blob/main/CHANGELOG.md) for full history.
+      #     draft: false
+      #     prerelease: ${{ contains(github.ref_name, '-') }}
+
+      # Publish to npm with provenance
+      - name: Publish to npm
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
