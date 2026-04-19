@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: "Node ${{ matrix.node }} · ${{ matrix.os }}"
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["18", "20", "22"]
+        os: [ubuntu-latest]
+        include:
+          # Also verify on Windows and macOS with LTS node
+          - os: windows-latest
+            node: "20"
+          - os: macos-latest
+            node: "20"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      # - name: Test with coverage
+      #   run: npm run test:coverage
+
+      - name: Build
+        run: npm run build
+
+      # - name: Upload coverage
+      #   if: matrix.os == 'ubuntu-latest' && matrix.node == '20'
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: coverage
+      #     path: coverage/
+      #     retention-days: 7
+
+  # Verify the published package shape is correct
+  publish-dry-run:
+    name: Publish dry-run
+    runs-on: ubuntu-latest
+    needs: ci
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Pack (dry-run)
+        run: npm pack --dry-run
+
+      - name: Check exports resolve correctly
+        run: |
+          node --input-type=module <<'EOF'
+          import { AdsClient, ErrorKind, ExportFormat, LinkType } from './dist/index.js';
+          import { Query, SortDirection } from './dist/query/query.js';
+          console.log('ESM imports OK:', AdsClient.name, ErrorKind.NotFound, Query.name, SortDirection.Desc);
+          EOF
