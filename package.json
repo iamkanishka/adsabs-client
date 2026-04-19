@@ -1,0 +1,71 @@
+{
+  "name": "adsabs-client",
+  "version": "0.1.0",
+  "description": "A fully-featured, production-ready TypeScript/Node.js client for the SAO/NASA Astrophysics Data System (ADS) API v1.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./query": {
+      "types": "./dist/query/query.d.ts",
+      "import": "./dist/query/query.js",
+      "require": "./dist/query/query.cjs"
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests",
+    "prepublishOnly": "npm run ci",
+    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "lint:fix": "eslint src tests --fix",
+    "ci": "npm run typecheck && npm run lint && npm run test:coverage && npm run build"
+  },
+  "keywords": [
+    "ads",
+    "adsabs",
+    "nasa",
+    "astronomy",
+    "astrophysics",
+    "api-client",
+    "typescript",
+    "search",
+    "bibliographic"
+  ],
+  "author": "iamkanishka",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/iamkanishka/adsabs-client-ts"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@vitest/coverage-v8": "^4.1.4",
+    "eslint": "^9.0.0",
+    "prettier": "^3.3.2",
+    "tsup": "^8.1.0",
+    "typescript": "^5.4.5",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^4.1.4"
+  }
+}
