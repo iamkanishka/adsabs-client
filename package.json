@@ -1,6 +1,6 @@
 {
   "name": "adsabs-client",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A fully-featured, production-ready TypeScript/Node.js client for the SAO/NASA Astrophysics Data System (ADS) API v1.",
   "type": "module",
   "sideEffects": false,
